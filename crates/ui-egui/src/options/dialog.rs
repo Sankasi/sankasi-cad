@@ -12,7 +12,7 @@ use crate::animation::AnimationPref;
 use crate::theme::{ThemePref, Tokens};
 
 /// The tabs: (id in the dialog name, label).
-pub(super) const TABS: [(&str, &str); 10] = [
+pub(super) const TABS: [(&str, &str); 9] = [
     ("locations", "Files"),
     ("display", "Display"),
     ("files", "Open and Save"),
