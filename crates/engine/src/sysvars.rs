@@ -87,6 +87,7 @@ const SESSION_VARS: &[&str] = &[
     "MAXARRAY",
     "ZOOMFACTOR",
     "ZOOMWHEEL",
+    "ZOOMONOPEN",
     "MEASUREINIT",
     "LASTPOINT",
     "AREA",
@@ -237,6 +238,7 @@ pub fn get(s: &Session, name: &str) -> Option<Value> {
         "MAXARRAY" => json!(st.maxarray),
         "ZOOMFACTOR" => json!(st.zoomfactor),
         "ZOOMWHEEL" => json!(i32::from(st.zoomwheel)),
+        "ZOOMONOPEN" => json!(i32::from(st.zoom_on_open)),
         "MEASUREINIT" => json!(i32::from(st.measureinit)),
         "LASTPOINT" => {
             let p = s.last_point3();
@@ -438,6 +440,16 @@ pub fn format_angle_list(angles: &[f64]) -> String {
     angles.iter().map(|a| format!("{}", (a.to_degrees() * 1e6).round() / 1e6)).collect::<Vec<_>>().join(";")
 }
 
+/// What to tell the user about the value `name` was just given, when it is kept but can't take effect.
+pub(crate) fn warning(name: &str) -> Option<String> {
+    // As with style.fonts, automation under roots must not query installed fonts.
+    if bare_name(name) != "FONTALT" || crate::file_access::current().is_some() {
+        return None;
+    }
+    let missing = cadcraft_fonts::ttf::missing_font_alt();
+    (!missing.is_empty()).then(|| format!("Font {} was not found in the font folders, so FONTALT can't use it.", missing.join(", ")))
+}
+
 /// Set a system variable, refusing values out of its range and folders the automation roots can't hold.
 pub fn set(s: &mut Session, name: &str, v: &Value) -> Result<()> {
     let n = bare_name(name);
@@ -560,6 +572,7 @@ pub fn set(s: &mut Session, name: &str, v: &Value) -> Result<()> {
         "MAXARRAY" => st.maxarray = as_f64(v).ok_or_else(bad)?.clamp(100.0, 10_000_000.0) as u64,
         "ZOOMFACTOR" => st.zoomfactor = as_i(v).filter(|z| (3..=100).contains(z)).ok_or_else(bad)? as u32,
         "ZOOMWHEEL" => st.zoomwheel = small(v, 1).ok_or_else(bad)? == 1,
+        "ZOOMONOPEN" => st.zoom_on_open = small(v, 1).ok_or_else(bad)? == 1,
         "MEASUREINIT" => st.measureinit = small(v, 1).ok_or_else(bad)? == 1,
         "FONTALT" => cadcraft_fonts::ttf::set_font_alt(v.as_str().ok_or_else(bad)?),
         "FONTFALLBACK" => cadcraft_fonts::ttf::set_fallback_fonts(v.as_str().ok_or_else(bad)?),

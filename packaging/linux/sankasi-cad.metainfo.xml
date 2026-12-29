@@ -27,6 +27,12 @@
 
     <p>CAD by Sankasi. Free software (MIT OR Apache-2.0); copyright and notices are in /usr/share/doc/sankasi-cad/. Updates come only through the Sankasi apt repository; no account or sign-in is needed.</p>
   </description>
+  <screenshots>
+    <screenshot>
+      <image>https://apt.sankasi.com/screenshots/cad.png</image>
+      <caption>CAD start screen</caption>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">sankasi-cad.desktop</launchable>
   <icon type="stock">sankasi-cad</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->

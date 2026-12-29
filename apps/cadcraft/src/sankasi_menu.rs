@@ -83,7 +83,20 @@ impl Sankasi {
             clicks = native.take_clicks(ctx);
         }
         for command in clicks {
-            menus::activate_native(app, ctx, &command.id);
+            // The journey and the top bar use two spellings for the same row: the app knows
+            // `ui.quit` / `ui.saveas.pick`, the journey sends `app.quit` / `file.save_as`.
+            // Accept both, and say so in the log when an id is neither a menu row nor known.
+            let id = match command.id.as_str() {
+                "app.quit" | "window.quit" => "ui.quit".to_owned(),
+                "file.save_as" | "file.saveas" => "ui.saveas.pick".to_owned(),
+                "file.save" => "qsave".to_owned(),
+                "file.export" => "export".to_owned(),
+                other => other.to_owned(),
+            };
+            if !menus::is_ui_command(&id) && cadcraft_engine::find_command(&id).is_none() {
+                eprintln!("sankasi-menu: unknown command id {id:?} from the top bar");
+            }
+            menus::activate_native(app, ctx, &id);
             ctx.request_repaint();
         }
     }
