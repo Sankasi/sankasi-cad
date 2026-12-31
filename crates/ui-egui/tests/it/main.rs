@@ -31,7 +31,6 @@ mod file_tab_close;
 mod file_tab_overflow;
 mod file_tab_titles;
 mod find_window;
-mod flatpak_updates;
 mod gpu_origin_stability;
 mod gpu_viewport_stencil;
 mod hatch_ok_hint;
