@@ -66,7 +66,7 @@ fn convert_long_about() -> &'static str {
     })
 }
 
-/// cadcraft-cli: headless CADCraft
+/// cadcraft-cli: headless CAD
 #[derive(Parser)]
 #[command(name = "cadcraft-cli", version = cadcraft_engine::build_version(), propagate_version = true, arg_required_else_help = true)]
 pub(crate) struct Cli {
