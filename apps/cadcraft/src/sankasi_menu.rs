@@ -68,7 +68,7 @@ impl Sankasi {
         }
         let Some(bar) = self.bar.as_ref() else { return };
         if self.menu.is_none() {
-            self.menu = craft_menu::sankasi::install(ctx, bar, "sankasi-cad");
+            self.menu = craft_menu::sankasi::install(ctx, bar, cadcraft_ui_egui::os_window::app_id());
         }
         if self.menu.is_some() && !self.hidden {
             // The menus are in the top bar: the in-window row goes.

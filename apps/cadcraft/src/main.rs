@@ -1154,6 +1154,19 @@ mod tests {
         assert_eq!(raw.system_theme, None);
     }
 
+    /// The window carries the app id the `.desktop` file's `StartupWMClass` names, so the
+    /// desktop's window list (windows.json on Sankasi) finds it as `sankasi-cad` on every start.
+    #[test]
+    fn the_window_carries_the_desktop_app_id() {
+        for restoring in [false, true] {
+            assert_eq!(
+                window_options(restoring, STENCIL_BITS, None).viewport.app_id.as_deref(),
+                Some("sankasi-cad"),
+                "restoring={restoring}"
+            );
+        }
+    }
+
     /// The window's wgpu instance leaves out the indirect-call check unless
     /// `WGPU_VALIDATION_INDIRECT_CALL` turns it on (wgpu's own rule, asked through an empty set),
     /// and keeps every other flag eframe chose.
