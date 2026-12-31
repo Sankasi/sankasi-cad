@@ -64,6 +64,8 @@ struct App {
     native_menu: Option<native_menu::NativeMenu>,
     #[cfg(not(target_os = "macos"))]
     sankasi: sankasi_menu::Sankasi,
+    /// Whether the window has been shown after its first painted frame (no bright flash).
+    shown: bool,
     /// `CADCRAFT_NO_NATIVE_MENU`: the menus stay inside the window.
     #[cfg(target_os = "macos")]
     menus_in_window: bool,
@@ -106,6 +108,10 @@ fn follow_desktop(raw: &mut egui::RawInput, desktop: Option<egui::Theme>) {
 impl eframe::App for App {
     /// eframe logic callback: syncs the OS animation setting and runs `CadApp::logic`; when the pass index is 0 (the first pass or a hidden tick) it also installs/polls the macOS native menu, polls the spacemouse and persists the workspace; a quit request closes the viewport.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if !self.shown {
+            self.shown = true;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+        }
         self.cad.system_animations = self.system_animations.current();
         // Files another launch handed over open as tabs here, and the window comes forward.
         if let Some(server) = &self.single_instance {
@@ -421,6 +427,9 @@ const MIN_INNER_SIZE: [f32; 2] = [900.0, 560.0];
 fn window_options(restoring: bool, stencil: u8, frame: Option<&cadcraft_ui_egui::framework::Decision>) -> eframe::NativeOptions {
     let viewport = egui::ViewportBuilder::default()
         .with_title(os_window::name_for(os_window::identity()))
+        // Hidden until the first frame is painted, so the window never flashes bright before
+        // the theme is applied; `App::logic` shows it on the first pass.
+        .with_visible(false)
         .with_inner_size([1600.0, 1000.0])
         .with_min_inner_size(MIN_INNER_SIZE)
         .with_drag_and_drop(true)
@@ -928,6 +937,7 @@ fn main() -> eframe::Result {
             let ctx = cc.egui_ctx.clone();
             let system_animations = system_animations::SystemAnimations::start(move || ctx.request_repaint());
             Ok(Box::new(App {
+                shown: false,
                 desktop_theme,
                 system_animations,
                 cad: app,

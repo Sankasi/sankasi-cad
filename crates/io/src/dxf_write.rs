@@ -400,7 +400,7 @@ fn cut_data_notes(d: &Drawing, version: Version) -> Vec<String> {
             n => format!(" and {n} more"),
         };
         notes.push(format!(
-            "DWG: the formulas, the row and cell styles and the other CADCraft settings of these tables were not saved, as they take more than the {} bytes a DWG holds for one object (tables by handle): {named}{more}. Save the drawing as DXF to keep them.",
+            "DWG: the formulas, the row and cell styles and the other CAD settings of these tables were not saved, as they take more than the {} bytes a DWG holds for one object (tables by handle): {named}{more}. Save the drawing as DXF to keep them.",
             crate::dxf_table::DWG_MAX_XDATA
         ));
     }

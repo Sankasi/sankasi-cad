@@ -1,4 +1,4 @@
-//! Plain `cadcraft-cli mcp` with the suite's `AI-MCP` flag: tools go to the open CADCraft window
+//! Plain `cadcraft-cli mcp` with the suite's `AI-MCP` flag: tools go to the open CAD window
 //! while the switch lets agents use it, found through the connection file the
 //! app publishes in its settings folder, and otherwise to a session without a window, as `mcp`
 //! always did (`--headless` forces that). The file is read again on every tool call, so the app may
@@ -208,7 +208,7 @@ impl Backend for Live {
         match self.shared.current() {
             Some(Route::Window(window)) => window.lock().unwrap_or_else(PoisonError::into_inner).describe(),
             Some(Route::Headless(session)) => session.lock().unwrap_or_else(PoisonError::into_inner).backend.describe(),
-            None => "the open CADCraft window while the desktop › Settings › AI agents lets agents use it, otherwise a headless session".into(),
+            None => "the open CAD window while the desktop › Settings › AI agents lets agents use it, otherwise a headless session".into(),
         }
     }
     fn agent_folders(&mut self) -> Result<Value, String> {
