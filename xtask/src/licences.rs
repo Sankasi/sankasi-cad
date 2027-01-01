@@ -158,11 +158,7 @@ pub fn from_metadata(meta: &Value) -> Result<Vec<Package>, String> {
 /// revision and resolved commit: other refs, URLs and revisions require separate provenance review.
 /// An entry must name a package of the resolved graph (`stale_mirrors`, run on `cargo metadata`), so
 /// a mirror is approved in the change that brings it in.
-const UNMODIFIED_MPL_MIRRORS: &[(&str, &str, &str)] = &[(
-    "acadrust",
-    "0.6.9",
-    "git+https://github.com/storytold/acadrust.git?rev=468b9d8e317755209020d5d3f2f1c8a76210c47f#468b9d8e317755209020d5d3f2f1c8a76210c47f",
-)];
+const UNMODIFIED_MPL_MIRRORS: &[(&str, &str, &str)] = &[];
 
 fn is_mirror(p: &Package, &(name, version, source): &(&str, &str, &str)) -> bool {
     p.name == name && p.version == version && p.source.as_deref() == Some(source)
