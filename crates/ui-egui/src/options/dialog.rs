@@ -139,7 +139,7 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
 fn agents(app: &mut CadApp, ui: &mut egui::Ui) {
     use craft_ui::patterns::preferences::SettingsDraft;
     if !app.agents.mcp_flag() {
-        // CADCraft had no agent consent of its own before the launcher's switch, so without the
+        // CAD had no agent consent of its own before the launcher's switch, so without the
         // flag there is nothing to set here.
         hint(
             ui,
