@@ -77,13 +77,13 @@ fn the_long_form_on_model_plots_the_asked_paper_and_orientation() {
     let mut s = session();
     let dir = TempDir::new("dash-plot-model");
     let pdf = out(&dir, "model.pdf");
-    s.script(&format!("-PLOT Y\nModel\nCADCraft PDF\nA3\nM L N E F C Y\n.\nY A\n{pdf}\nN Y\n")).unwrap();
+    s.script(&format!("-PLOT Y\nModel\nCAD PDF\nA3\nM L N E F C Y\n.\nY A\n{pdf}\nN Y\n")).unwrap();
     assert!(s.current_prompt().is_none(), "the command ended: {:?}", s.current_prompt());
     assert!(is_sheet(media(&pdf), A3_PT, true), "{:?}", media(&pdf));
 
     // The other orientation and another paper, to show the answers decide and not a default.
     let pdf = out(&dir, "model-portrait.pdf");
-    s.script(&format!("-PLOT Y\nModel\nCADCraft PDF\nA4\nM P N E F C Y\n.\nY A\n{pdf}\nN Y\n")).unwrap();
+    s.script(&format!("-PLOT Y\nModel\nCAD PDF\nA4\nM P N E F C Y\n.\nY A\n{pdf}\nN Y\n")).unwrap();
     assert!(is_sheet(media(&pdf), A4_PT, false), "{:?}", media(&pdf));
 }
 
@@ -96,7 +96,7 @@ fn the_long_form_on_a_layout_plots_the_asked_paper_and_keeps_the_page_setup() {
     let dir = TempDir::new("dash-plot-layout");
     let pdf = out(&dir, "layout.pdf");
     let before = page(&mut s, "Layout1");
-    s.script(&format!("-PLOT Y\nLayout1\nCADCraft PDF\nA4\nM P N L 1=1 0,0 Y\n.\nY N N N\n{pdf}\nN Y\n")).unwrap();
+    s.script(&format!("-PLOT Y\nLayout1\nCAD PDF\nA4\nM P N L 1=1 0,0 Y\n.\nY N N N\n{pdf}\nN Y\n")).unwrap();
     assert!(s.current_prompt().is_none(), "the command ended: {:?}", s.current_prompt());
     assert!(is_sheet(media(&pdf), A4_PT, false), "{:?}", media(&pdf));
     assert_eq!(page(&mut s, "Layout1"), before, "saving answered No: the layout keeps its page setup");
@@ -112,7 +112,7 @@ fn the_short_form_plots_the_layout_as_its_page_setup_says() {
     let pdf = out(&dir, "short.pdf");
     s.cmdline("-PLOT").unwrap();
     let mut seen = vec![asked(&s)];
-    for answer in ["N", "Layout1", "", "CADCraft PDF", &pdf, "", ""] {
+    for answer in ["N", "Layout1", "", "CAD PDF", &pdf, "", ""] {
         s.cmdline(answer).unwrap();
         seen.extend(s.current_prompt().map(|p| p.display()));
     }
@@ -133,16 +133,16 @@ fn lisp_command_plots_and_sets_a_page_setup() {
     let mut s = session();
     let dir = TempDir::new("dash-plot-lisp");
     let pdf = out(&dir, "lisp.pdf");
-    s.script(&format!(r#"(command "_-PLOT" "_Y" "Model" "CADCraft PDF" "A4" "_M" "_P" "_N" "_E" "_F" "_C" "_Y" "." "_Y" "_A" "{pdf}" "_N" "_Y")"#))
+    s.script(&format!(r#"(command "_-PLOT" "_Y" "Model" "CAD PDF" "A4" "_M" "_P" "_N" "_E" "_F" "_C" "_Y" "." "_Y" "_A" "{pdf}" "_N" "_Y")"#))
         .unwrap();
     assert!(s.current_prompt().is_none(), "the routine answered every question: {:?}", s.current_prompt());
     assert!(is_sheet(media(&pdf), A4_PT, false), "{:?}", media(&pdf));
 
-    s.script(r#"(command "_-PAGESETUP" "Layout1" "CADCraft PDF" "A3" "_M" "_L" "_N" "_L" "_F" "0,0" "_Y" "monochrome.ctb" "_N" "_N" "_N" "_N")"#)
+    s.script(r#"(command "_-PAGESETUP" "Layout1" "CAD PDF" "A3" "_M" "_L" "_N" "_L" "_F" "0,0" "_Y" "monochrome.ctb" "_N" "_N" "_N" "_N")"#)
         .unwrap();
     assert!(s.current_prompt().is_none(), "the routine answered every question: {:?}", s.current_prompt());
     let p = page(&mut s, "Layout1");
-    assert_eq!(p["device"], "CADCraft PDF");
+    assert_eq!(p["device"], "CAD PDF");
     assert!(p["paper"].as_str().unwrap().contains("A3"), "{p}");
     assert_eq!(p["landscape"], true);
     assert_eq!(p["paperMm"], true);
@@ -158,11 +158,11 @@ fn pagesetup_script_changes_the_stored_page_setup() {
     let mut s = session();
     let before = page(&mut s, "Layout1");
     let other = page(&mut s, "Layout2");
-    s.script("-PAGESETUP\nLayout1\nCADCraft PDF\nA3\nM P N L 1=2 0,0 Y\ngrayscale.ctb\nY N N N\n").unwrap();
+    s.script("-PAGESETUP\nLayout1\nCAD PDF\nA3\nM P N L 1=2 0,0 Y\ngrayscale.ctb\nY N N N\n").unwrap();
     assert!(s.current_prompt().is_none(), "the command ended: {:?}", s.current_prompt());
     let p = page(&mut s, "Layout1");
     assert_ne!(p, before);
-    assert_eq!(p["device"], "CADCraft PDF");
+    assert_eq!(p["device"], "CAD PDF");
     assert!(p["paper"].as_str().unwrap().contains("A3"), "{p}");
     assert_eq!((&p["landscape"], &p["paperMm"], &p["scaleToFit"]), (&json!(false), &json!(true), &json!(false)));
     assert!((p["scale"].as_f64().unwrap() - 0.5).abs() < 1e-9, "1=2 is half a paper unit per drawing unit: {p}");
@@ -185,7 +185,7 @@ fn enter_takes_the_shown_default_at_each_question() {
     let mut seen = vec![asked(&s)];
     s.cmdline("").unwrap(); // the layout: the current tab
     seen.push(asked(&s));
-    s.cmdline("CADCraft PDF").unwrap();
+    s.cmdline("CAD PDF").unwrap();
     // Paper, units, orientation, upside down, area, scale, offset, plot styles, table,
     // lineweights, shade plot: Enter at each.
     for _ in 0..11 {
@@ -229,13 +229,13 @@ fn enter_takes_the_shown_default_at_each_question() {
     assert!(is_sheet(media(&pdf), A4_PT, true), "{:?}", media(&pdf));
 
     // On a layout the defaults are its page setup: Enter everywhere plots it as stored.
-    s.execute("pagesetup", &json!({ "layout": "Layout2", "device": "CADCraft PDF", "paper": "A3", "landscape": false })).unwrap();
+    s.execute("pagesetup", &json!({ "layout": "Layout2", "device": "CAD PDF", "paper": "A3", "landscape": false })).unwrap();
     let stored = page(&mut s, "Layout2");
     let pdf = out(&dir, "enter-layout.pdf");
     s.cmdline("-PLOT").unwrap();
     s.cmdline("Y").unwrap();
     s.cmdline("Layout2").unwrap();
-    assert!(asked(&s).contains("<CADCraft PDF>"), "{}", asked(&s));
+    assert!(asked(&s).contains("<CAD PDF>"), "{}", asked(&s));
     s.cmdline("").unwrap();
     assert!(asked(&s).contains("A3"), "{}", asked(&s));
     let mut layout_questions = Vec::new();
@@ -267,7 +267,7 @@ fn a_wrong_answer_asks_the_question_again() {
     let steps: [(&[&str], &str); 14] = [
         (&["maybe"], "Y"),
         (&["No such layout"], "Model"),
-        (&["No such device"], "CADCraft PDF"),
+        (&["No such device"], "CAD PDF"),
         (&["No such paper"], "A4"),
         (&["furlongs"], "M"),
         (&["sideways"], "L"),
@@ -312,14 +312,14 @@ fn escape_cancels_and_changes_nothing() {
     let drawing = s.doc().unwrap().clone();
 
     // -PAGESETUP, cancelled at its last question.
-    s.script("-PAGESETUP\nLayout1\nCADCraft PDF\nA3\nM P N L 1=2 0,0 Y\ngrayscale.ctb\nY N N\n").unwrap();
+    s.script("-PAGESETUP\nLayout1\nCAD PDF\nA3\nM P N L 1=2 0,0 Y\ngrayscale.ctb\nY N N\n").unwrap();
     assert!(asked(&s).to_lowercase().contains("hide paper space"), "{}", asked(&s));
     s.input(Input::Cancel).unwrap();
     assert!(s.current_prompt().is_none());
     assert_eq!(page(&mut s, "Layout1"), before);
 
     // -PLOT with saving answered Yes, cancelled at "proceed".
-    s.script(&format!("-PLOT Y\nLayout1\nCADCraft PDF\nA3\nM P N L 1=2 0,0 Y\n.\nY N N N\n{pdf}\nY\n")).unwrap();
+    s.script(&format!("-PLOT Y\nLayout1\nCAD PDF\nA3\nM P N L 1=2 0,0 Y\n.\nY N N N\n{pdf}\nY\n")).unwrap();
     assert!(asked(&s).to_lowercase().contains("go ahead"), "{}", asked(&s));
     s.input(Input::Cancel).unwrap();
     assert!(s.current_prompt().is_none());
@@ -345,7 +345,7 @@ fn the_command_ends_without_a_plot_where_it_should() {
 
     // An unknown plot style table, also when plot styles were answered No.
     for styles in ["Y", "N"] {
-        s.script(&format!("-PLOT Y\nModel\nCADCraft PDF\nA4\nM P N E F C {styles}\nno-such-table.ctb\n")).unwrap();
+        s.script(&format!("-PLOT Y\nModel\nCAD PDF\nA4\nM P N E F C {styles}\nno-such-table.ctb\n")).unwrap();
         assert!(s.current_prompt().is_none(), "an unknown table ends the command: {:?}", s.current_prompt());
         assert!(s.log.last().is_some_and(|l| l.contains("no-such-table.ctb")), "{:?}", s.log.last());
     }
@@ -353,16 +353,16 @@ fn the_command_ends_without_a_plot_where_it_should() {
     // Proceed answered No: no file; the page setup is saved because saving was answered Yes.
     let pdf = out(&dir, "declined.pdf");
     let before = page(&mut s, "Layout1");
-    s.script(&format!("-PLOT Y\nLayout1\nCADCraft PDF\nA3\nM P N L F 0,0 Y\n.\nY N N N\n{pdf}\nY N\n")).unwrap();
+    s.script(&format!("-PLOT Y\nLayout1\nCAD PDF\nA3\nM P N L F 0,0 Y\n.\nY N N N\n{pdf}\nY N\n")).unwrap();
     assert!(s.current_prompt().is_none());
     assert!(!std::path::Path::new(&pdf).exists(), "proceed answered No plots nothing");
     let saved = page(&mut s, "Layout1");
     assert_ne!(saved, before);
-    assert!(saved["paper"].as_str().unwrap().contains("A3") && saved["device"] == "CADCraft PDF", "{saved}");
+    assert!(saved["paper"].as_str().unwrap().contains("A3") && saved["device"] == "CAD PDF", "{saved}");
 
     // The next run on that layout offers the saved answers as its defaults.
     s.script("-PLOT Y\nLayout1\n").unwrap();
-    assert!(asked(&s).contains("<CADCraft PDF>"), "{}", asked(&s));
+    assert!(asked(&s).contains("<CAD PDF>"), "{}", asked(&s));
     s.cmdline("").unwrap();
     assert!(asked(&s).contains("A3"), "{}", asked(&s));
     s.input(Input::Cancel).unwrap();
@@ -389,16 +389,16 @@ fn typed_answers_plot_as_the_same_json_parameters() {
     same(
         &mut s,
         "inches",
-        "-PLOT Y\nModel\nCADCraft PDF\nANSI B\nI L N E 1=2 1,0.5 N\n.\nN A\n{out}\nN Y\n",
-        json!({ "layout": "Model", "device": "CADCraft PDF", "paper": "ANSI B", "landscape": true, "plotArea": "extents", "fit": false,
+        "-PLOT Y\nModel\nCAD PDF\nANSI B\nI L N E 1=2 1,0.5 N\n.\nN A\n{out}\nN Y\n",
+        json!({ "layout": "Model", "device": "CAD PDF", "paper": "ANSI B", "landscape": true, "plotArea": "extents", "fit": false,
             "scale": 12.7, "center": false, "offset": [25.4, 12.7], "plotStyleTable": "None", "lineweights": false }),
     );
     // A window by two corners, with a plot style table.
     same(
         &mut s,
         "window",
-        "-PLOT Y\nModel\nCADCraft PDF\nA4\nM P N W 10,5 60,40 F C Y\nmonochrome.ctb\nY A\n{out}\nN Y\n",
-        json!({ "layout": "Model", "device": "CADCraft PDF", "paper": "A4", "landscape": false, "plotArea": "window",
+        "-PLOT Y\nModel\nCAD PDF\nA4\nM P N W 10,5 60,40 F C Y\nmonochrome.ctb\nY A\n{out}\nN Y\n",
+        json!({ "layout": "Model", "device": "CAD PDF", "paper": "A4", "landscape": false, "plotArea": "window",
             "window": [[10, 5], [60, 40]], "fit": true, "center": true, "plotStyleTable": "monochrome.ctb", "lineweights": true }),
     );
     // A named model space view is its rectangle.
@@ -408,8 +408,8 @@ fn typed_answers_plot_as_the_same_json_parameters() {
     same(
         &mut s,
         "view",
-        "-PLOT Y\nModel\nCADCraft PDF\nA4\nM P N V\nDetail\nF C Y\n.\nY A\n{out}\nN Y\n",
-        json!({ "layout": "Model", "device": "CADCraft PDF", "paper": "A4", "landscape": false, "plotArea": "window",
+        "-PLOT Y\nModel\nCAD PDF\nA4\nM P N V\nDetail\nF C Y\n.\nY A\n{out}\nN Y\n",
+        json!({ "layout": "Model", "device": "CAD PDF", "paper": "A4", "landscape": false, "plotArea": "window",
             "window": [[lo.0, lo.1], [hi.0, hi.1]], "fit": true, "center": true, "plotStyleTable": "None", "lineweights": true }),
     );
     // In a turned view (#3401) a named view is still its own rectangle, and a window is the
@@ -420,7 +420,7 @@ fn typed_answers_plot_as_the_same_json_parameters() {
         "view-turned-screen",
         "-PLOT Y
 Model
-CADCraft PDF
+CAD PDF
 A4
 M P N V
 Detail
@@ -430,7 +430,7 @@ Y A
 {out}
 N Y
 ",
-        json!({ "layout": "Model", "device": "CADCraft PDF", "paper": "A4", "landscape": false, "plotArea": "window",
+        json!({ "layout": "Model", "device": "CAD PDF", "paper": "A4", "landscape": false, "plotArea": "window",
             "window": [[lo.0, lo.1], [hi.0, hi.1]], "twist": 0, "fit": true, "center": true, "plotStyleTable": "None", "lineweights": true }),
     );
     same(
@@ -438,7 +438,7 @@ N Y
         "window-turned",
         "-PLOT Y
 Model
-CADCraft PDF
+CAD PDF
 A4
 M P N W 0,0 40,-8 F C Y
 .
@@ -446,14 +446,14 @@ Y A
 {out}
 N Y
 ",
-        json!({ "layout": "Model", "device": "CADCraft PDF", "paper": "A4", "landscape": false, "plotArea": "window",
+        json!({ "layout": "Model", "device": "CAD PDF", "paper": "A4", "landscape": false, "plotArea": "window",
             "window": [[0, 0], [40, -8]], "twist": 45, "fit": true, "center": true, "plotStyleTable": "None", "lineweights": true }),
     );
 }
 
 /// A user device made from the built-in PDF device, whose paper `paper` has `margins` (mm).
 fn device_with_margins(s: &mut Session, name: &str, paper: &str, margins: [f64; 4]) {
-    s.execute("plottermanager", &json!({ "action": "new", "name": name, "from": "CADCraft PDF", "output": "pdf" })).unwrap();
+    s.execute("plottermanager", &json!({ "action": "new", "name": name, "from": "CAD PDF", "output": "pdf" })).unwrap();
     s.execute("plottermanager", &json!({ "action": "set", "name": name, "paper": { "name": paper, "margins": margins } })).unwrap();
 }
 
@@ -471,7 +471,7 @@ fn plot_as_stored(s: &mut Session, layout: &str, path: &str) -> Vec<u8> {
 fn a_device_change_plots_with_the_margins_it_saves() {
     let mut s = session();
     let dir = TempDir::new("dash-plot-device-margins");
-    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CADCraft PDF", "paper": "A3", "landscape": true })).unwrap();
+    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CAD PDF", "paper": "A3", "landscape": true })).unwrap();
     let before = page(&mut s, "Layout1");
     let paper = before["paper"].as_str().unwrap().to_string();
     device_with_margins(&mut s, "Wide margins 3433", &paper, [30.0, 30.0, 30.0, 30.0]);
@@ -492,7 +492,7 @@ fn a_device_change_plots_with_the_margins_it_saves() {
 fn enter_at_the_paper_question_keeps_the_layouts_own_margins() {
     let mut s = session();
     let dir = TempDir::new("dash-plot-own-margins");
-    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CADCraft PDF", "paper": "A3", "landscape": true, "margins": [12, 14, 16, 18] }))
+    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CAD PDF", "paper": "A3", "landscape": true, "margins": [12, 14, 16, 18] }))
         .unwrap();
     let before = page(&mut s, "Layout1");
     let typed = out(&dir, "typed.pdf");
@@ -509,7 +509,7 @@ fn enter_at_the_paper_question_keeps_the_layouts_own_margins() {
 fn a_turned_layout_plots_with_the_margins_it_saves() {
     let mut s = session();
     let dir = TempDir::new("dash-plot-turned");
-    s.execute("pagesetup", &json!({ "layout": "Layout2", "device": "CADCraft PDF", "paper": "A4", "landscape": false, "margins": [5, 10, 15, 20] }))
+    s.execute("pagesetup", &json!({ "layout": "Layout2", "device": "CAD PDF", "paper": "A4", "landscape": false, "margins": [5, 10, 15, 20] }))
         .unwrap();
     let typed = out(&dir, "typed.pdf");
     s.script(&format!("-PLOT Y\nLayout2\n\n\nM L N L F 0,0 Y\n.\nY N N N\n{typed}\nY Y\n")).unwrap();
@@ -526,7 +526,7 @@ fn a_model_svg_plot_is_centred_at_the_offset_question() {
     let mut s = session();
     let dir = TempDir::new("dash-plot-svg");
     let svg = out(&dir, "model.svg");
-    s.script("-PLOT Y\nModel\nCADCraft SVG\nA4\nM L N E F\n").unwrap();
+    s.script("-PLOT Y\nModel\nCAD SVG\nA4\nM L N E F\n").unwrap();
     let question = asked(&s);
     assert!(question.to_lowercase().contains("offset") && question.contains("<Center>"), "{question}");
     for offset in ["0,0", "5,5"] {
@@ -540,7 +540,7 @@ fn a_model_svg_plot_is_centred_at_the_offset_question() {
     assert!(s.current_prompt().is_none(), "the command ended: {:?}", s.current_prompt());
     assert!(std::fs::read(&svg).unwrap_or_else(|e| panic!("{svg}: {e}; {:?}", s.log.last())).starts_with(b"<svg"), "the SVG was plotted");
 
-    s.script("-PLOT Y\nModel\nCADCraft PDF\nA4\nM L N E F\n").unwrap();
+    s.script("-PLOT Y\nModel\nCAD PDF\nA4\nM L N E F\n").unwrap();
     assert!(asked(&s).contains("<0,0>"), "{}", asked(&s));
     s.input(Input::Cancel).unwrap();
 }
@@ -552,7 +552,7 @@ fn a_model_svg_plot_is_centred_at_the_offset_question() {
 fn enter_at_the_units_question_saves_the_units_it_shows() {
     let mut s = session();
     s.execute("setvar", &json!({ "name": "MEASUREMENT", "value": 1 })).unwrap();
-    s.script("-PAGESETUP\nLayout1\nCADCraft PDF\nANSI B\n").unwrap();
+    s.script("-PAGESETUP\nLayout1\nCAD PDF\nANSI B\n").unwrap();
     assert!(asked(&s).contains("<Inches>"), "{}", asked(&s));
     s.cmdline("").unwrap();
     s.script("L N L 1=2 0,0 Y\n.\nY N N N\n").unwrap();
@@ -564,7 +564,7 @@ fn enter_at_the_units_question_saves_the_units_it_shows() {
 
     let before = page(&mut s, "Layout2");
     assert!(before.get("paperMm").is_none(), "a new layout follows the drawing's units: {before}");
-    s.script("-PAGESETUP\nLayout2\nCADCraft PDF\n\n").unwrap();
+    s.script("-PAGESETUP\nLayout2\nCAD PDF\n\n").unwrap();
     assert!(asked(&s).to_lowercase().contains("paper units"), "{}", asked(&s));
     s.cmdline("").unwrap();
     s.script("L N L F 0,0 Y\n.\nY N N N\n").unwrap();
@@ -588,7 +588,7 @@ fn store_plot_area(s: &mut Session, layout: &str, area: &str, window: [f64; 4]) 
 fn a_layout_is_offered_the_plot_area_it_really_plots() {
     let mut s = session();
     let dir = TempDir::new("dash-plot-layout-area");
-    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CADCraft PDF", "paper": "A4", "landscape": false })).unwrap();
+    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CAD PDF", "paper": "A4", "landscape": false })).unwrap();
     let sheet = out(&dir, "sheet.pdf");
     s.execute("plot", &json!({ "layout": "Layout1", "fit": false, "scale": 1, "path": sheet })).unwrap();
 
@@ -613,7 +613,7 @@ fn a_layout_is_offered_the_plot_area_it_really_plots() {
 
     // A real stored window is what the plot covers: it is shown, and the sheet is refused.
     store_plot_area(&mut s, "Layout1", "window", [0.0, 0.0, 100.0, 50.0]);
-    for device in ["CADCraft PDF", "CADCraft PNG", "CADCraft SVG"] {
+    for device in ["CAD PDF", "CAD PNG", "CAD SVG"] {
         s.script(&format!("-PLOT Y\nLayout1\n{device}\n\nM P N\n")).unwrap();
         let question = asked(&s);
         assert!(question.contains("<Window>"), "{device}: {question}");
@@ -649,7 +649,7 @@ fn an_svg_device_places_a_layouts_saved_window_but_plots_the_sheet_for_saved_ext
     use cadcraft_engine::doc::{Common, EntityKind, Line, Space};
     let mut s = session();
     let dir = TempDir::new("dash-plot-svg-layout");
-    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CADCraft SVG", "paper": "A4", "landscape": false })).unwrap();
+    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CAD SVG", "paper": "A4", "landscape": false })).unwrap();
     let paper = Space::Paper("Layout1".into());
     let line = EntityKind::Line(Line { a: Vec3::new(10.0, 10.0, 0.0), b: Vec3::new(60.0, 40.0, 0.0) });
     s.doc_mut().unwrap().add(&paper, Common::default(), line).unwrap();
@@ -695,7 +695,7 @@ fn an_svg_device_places_a_layouts_saved_window_but_plots_the_sheet_for_saved_ext
 fn a_file_type_the_device_does_not_write_is_refused_at_the_file_question() {
     let mut s = session();
     let dir = TempDir::new("dash-plot-file-type");
-    s.script("-PLOT Y\nModel\nCADCraft PDF\nA4\nM L N E F C Y\n.\nY A\n").unwrap();
+    s.script("-PLOT Y\nModel\nCAD PDF\nA4\nM L N E F C Y\n.\nY A\n").unwrap();
     let question = asked(&s);
     assert!(question.to_lowercase().contains("file name"), "{question}");
     for wrong in ["sheet.svg", "sheet.PNG"] {
@@ -712,7 +712,7 @@ fn a_file_type_the_device_does_not_write_is_refused_at_the_file_question() {
     assert!(!std::path::Path::new(&out(&dir, "sheet.svg")).exists() && !std::path::Path::new(&out(&dir, "sheet.PNG")).exists());
 
     // The short form asks the same question.
-    s.script("-PLOT N\nModel\n\nCADCraft PNG\n").unwrap();
+    s.script("-PLOT N\nModel\n\nCAD PNG\n").unwrap();
     let question = asked(&s);
     s.cmdline(&out(&dir, "short.pdf")).unwrap();
     assert_eq!(asked(&s), question, "the PNG device does not write a PDF");
@@ -729,7 +729,7 @@ fn a_failed_plot_saves_no_page_setup() {
     let taken = out(&dir, "taken.pdf");
     std::fs::create_dir_all(&taken).unwrap();
     let before = page(&mut s, "Layout1");
-    s.script(&format!("-PLOT Y\nLayout1\nCADCraft PDF\nA3\nM P N L F 0,0 Y\n.\nY N N N\n{taken}\nY Y\n")).unwrap();
+    s.script(&format!("-PLOT Y\nLayout1\nCAD PDF\nA3\nM P N L F 0,0 Y\n.\nY N N N\n{taken}\nY Y\n")).unwrap();
     assert!(s.current_prompt().is_none(), "the command ended: {:?}", s.current_prompt());
     assert!(std::path::Path::new(&taken).is_dir(), "nothing was plotted over the folder");
     assert_eq!(page(&mut s, "Layout1"), before, "the failed plot saved nothing");
@@ -742,7 +742,7 @@ fn a_failed_plot_saves_no_page_setup() {
 fn limits_without_an_area_are_refused_at_the_area_question() {
     let mut s = session();
     s.execute("limits", &json!({ "min": [0, 0], "max": [0, 9] })).unwrap();
-    s.script("-PLOT Y\nModel\nCADCraft PDF\nA4\nM L N\n").unwrap();
+    s.script("-PLOT Y\nModel\nCAD PDF\nA4\nM L N\n").unwrap();
     let question = asked(&s);
     assert!(question.to_lowercase().contains("plot area"), "{question}");
     let said = s.log.len();
@@ -761,7 +761,7 @@ fn limits_without_an_area_are_refused_at_the_area_question() {
 fn enter_keeps_a_custom_sheet_on_the_layouts_device() {
     let mut s = session();
     let dir = TempDir::new("dash-plot-custom-sheet");
-    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CADCraft PDF" })).unwrap();
+    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CAD PDF" })).unwrap();
     s.execute("pagesetup", &json!({ "layout": "Layout1", "width": 594, "height": 5000, "landscape": true, "margins": [12, 14, 16, 18] })).unwrap();
     let before = page(&mut s, "Layout1");
     let typed = out(&dir, "strip.pdf");
@@ -785,7 +785,7 @@ fn enter_keeps_a_custom_sheet_on_the_layouts_device() {
     s.doc_mut().unwrap().layouts.iter_mut().find(|l| l.name == "Layout1").unwrap().page.paper = "ISO A4 (210.00 x 297.00 MM)".into();
     s.execute(
         "plottermanager",
-        &json!({ "action": "new", "name": "Strip PDF 4080", "from": "CADCraft PDF", "output": "pdf", "orientation": "portrait" }),
+        &json!({ "action": "new", "name": "Strip PDF 4080", "from": "CAD PDF", "output": "pdf", "orientation": "portrait" }),
     )
     .unwrap();
     let named = out(&dir, "named.pdf");
@@ -798,7 +798,7 @@ fn enter_keeps_a_custom_sheet_on_the_layouts_device() {
     // orientation.
     s.execute(
         "plottermanager",
-        &json!({ "action": "new", "name": "Portrait PDF 4080", "from": "CADCraft PDF", "output": "pdf", "orientation": "portrait" }),
+        &json!({ "action": "new", "name": "Portrait PDF 4080", "from": "CAD PDF", "output": "pdf", "orientation": "portrait" }),
     )
     .unwrap();
     let a4 = out(&dir, "a4.pdf");
@@ -815,7 +815,7 @@ fn a_saved_extents_plot_follows_the_centre_flag_and_the_plot_offset() {
     use cadcraft_engine::doc::{Common, EntityKind, Line, Space};
     let mut s = session();
     let dir = TempDir::new("dash-plot-saved-extents");
-    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CADCraft PDF", "paper": "A4", "landscape": true })).unwrap();
+    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CAD PDF", "paper": "A4", "landscape": true })).unwrap();
     let paper = Space::Paper("Layout1".into());
     let line = EntityKind::Line(Line { a: Vec3::new(10.0, 10.0, 0.0), b: Vec3::new(60.0, 40.0, 0.0) });
     s.doc_mut().unwrap().add(&paper, Common::default(), line).unwrap();
@@ -824,7 +824,7 @@ fn a_saved_extents_plot_follows_the_centre_flag_and_the_plot_offset() {
         let page = &mut s.doc_mut().unwrap().layouts.iter_mut().find(|l| l.name == "Layout1").unwrap().page;
         (page.center, page.plot_offset, page.scale_to_fit) = (center, offset, false);
         let path = out(&dir, name);
-        s.execute("plot", &json!({ "layout": "Layout1", "device": "CADCraft PDF", "path": path })).unwrap();
+        s.execute("plot", &json!({ "layout": "Layout1", "device": "CAD PDF", "path": path })).unwrap();
         std::fs::read(&path).unwrap()
     };
     let centred = plotted(&mut s, "centred.pdf", "extents", true, [0.0, 0.0]);
@@ -848,7 +848,7 @@ fn the_offset_question_of_a_layout_with_stored_extents_follows_the_stored_placem
     use cadcraft_engine::doc::{Common, EntityKind, Line, Space};
     let mut s = session();
     let dir = TempDir::new("dash-plot-stored-offset");
-    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CADCraft PDF", "paper": "A4", "landscape": false })).unwrap();
+    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CAD PDF", "paper": "A4", "landscape": false })).unwrap();
     let paper = Space::Paper("Layout1".into());
     let line = EntityKind::Line(Line { a: Vec3::new(10.0, 10.0, 0.0), b: Vec3::new(60.0, 40.0, 0.0) });
     s.doc_mut().unwrap().add(&paper, Common::default(), line).unwrap();
@@ -911,7 +911,7 @@ fn the_offset_question_of_a_layout_with_stored_extents_follows_the_stored_placem
     }
     // An SVG page setup still edits stored Extents.
     store(&mut s, "extents", true, [5.0, 2.0]);
-    s.script("-PAGESETUP\nLayout1\nCADCraft SVG\n\nM P N\n\n1=1\n").unwrap();
+    s.script("-PAGESETUP\nLayout1\nCAD SVG\n\nM P N\n\n1=1\n").unwrap();
     assert!(asked(&s).contains("<Center>"), "an SVG page keeps its stored placement: {}", asked(&s));
     s.input(Input::Cancel).unwrap();
     // Switching to Layout exposes the offset even when the extents were centred.
@@ -934,7 +934,7 @@ fn a_changed_paper_uses_the_same_sheet_offset_before_and_after_saving() {
     s.execute("layout.set", &json!({"name": "Layout1"})).unwrap();
     let line = s.execute("line", &json!({"points": [[10, 10], [60, 40]]})).unwrap();
     let wide = "Wide (318 x 192 MM)";
-    s.execute("plottermanager", &json!({"action": "new", "name": "Sheet PDF", "from": "CADCraft PDF", "output": "pdf"})).unwrap();
+    s.execute("plottermanager", &json!({"action": "new", "name": "Sheet PDF", "from": "CAD PDF", "output": "pdf"})).unwrap();
     s.execute("plottermanager", &json!({"action": "set", "name": "Sheet PDF", "paper": {"name": wide, "width": 318, "height": 192}})).unwrap();
     s.execute(
         "pagesetup",
@@ -979,7 +979,7 @@ fn the_sheet_offset_question_accepts_only_the_offset_that_will_print() {
     s.execute(
         "pagesetup",
         &json!({
-            "layout": "Layout1", "device": "CADCraft PDF", "paper": "A4", "landscape": false,
+            "layout": "Layout1", "device": "CAD PDF", "paper": "A4", "landscape": false,
             "plotArea": "layout", "paperUnits": "mm", "center": true, "plotOffset": [5, 2]
         }),
     )
@@ -1004,7 +1004,7 @@ fn the_sheet_offset_question_accepts_only_the_offset_that_will_print() {
     assert!(prints[0] == prints[1]);
     assert_eq!(page(&mut s, "Layout1")["plotOffset"], json!([5.0, 2.0]));
     for (device, units, scale, shown) in
-        [("CADCraft PNG", "I", "1=1", "0.19685,0.07874"), ("CADCraft SVG", "M", "1=1", "0,0"), ("CADCraft PDF", "M", "F", "0,0")]
+        [("CAD PNG", "I", "1=1", "0.19685,0.07874"), ("CAD SVG", "M", "1=1", "0,0"), ("CAD PDF", "M", "F", "0,0")]
     {
         s.script(&format!("-PLOT Y\nLayout1\n{device}\n\n{units} P N L {scale}\n")).unwrap();
         let question = asked(&s);

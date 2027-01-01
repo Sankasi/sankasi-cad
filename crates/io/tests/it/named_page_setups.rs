@@ -171,10 +171,10 @@ fn unchanged_named_page_setups_are_saved_as_read_with_their_foreign_data() {
 fn an_edited_named_page_setup_keeps_its_foreign_data() {
     let mut d = read(source().as_bytes(), "source.dxf").unwrap();
     d.page_setups[0].page.scale = 0.02;
-    d.page_setups[0].page.device = "CADCraft PDF".into();
+    d.page_setups[0].page.device = "CAD PDF".into();
     let text = String::from_utf8(write(&d, "edited.dxf").unwrap()).unwrap();
     let saved = records(&text);
-    assert_eq!(group(&saved[0].1, 2), Some("CADCraft PDF"));
+    assert_eq!(group(&saved[0].1, 2), Some("CAD PDF"));
     // Fields CADCraft does not model (6) stay as the file had them, and so does a plot offset
     // (46) the edit did not change.
     assert_eq!(group(&saved[0].1, 6), Some("Named view"));
@@ -184,7 +184,7 @@ fn an_edited_named_page_setup_keeps_its_foreign_data() {
     assert_foreign_data_kept(&text, "edited");
     let back = read(text.as_bytes(), "edited.dxf").unwrap();
     assert_eq!(back.page_setups[0].page.scale, 0.02);
-    assert_eq!(back.page_setups[0].page.device, "CADCraft PDF");
+    assert_eq!(back.page_setups[0].page.device, "CAD PDF");
     // Its paper units (millimetres, group 72 = 1) too.
     assert_eq!(back.page_setups[0].page.paper_mm, Some(true));
 }
@@ -223,7 +223,7 @@ fn a_page_setup_made_in_cadcraft_joins_the_dictionary_the_file_had() {
     d.page_setups.push(NamedPageSetup {
         name: "Made here".into(),
         model: false,
-        page: PageSetup { device: "CADCraft PDF".into(), scale: 0.005, ..PageSetup::default() },
+        page: PageSetup { device: "CAD PDF".into(), scale: 0.005, ..PageSetup::default() },
         file: None,
     });
     let text = String::from_utf8(write(&d, "added.dxf").unwrap()).unwrap();
@@ -238,7 +238,7 @@ fn a_page_setup_made_in_cadcraft_joins_the_dictionary_the_file_had() {
 fn a_page_setup_made_in_cadcraft_is_written_with_its_own_paper_and_device() {
     let mut d = Drawing::new_metric();
     let page = PageSetup {
-        device: "CADCraft PDF".into(),
+        device: "CAD PDF".into(),
         paper: "ISO A1 (594.00 x 841.00 MM)".into(),
         width_mm: 594.0,
         height_mm: 841.0,
@@ -261,7 +261,7 @@ fn a_page_setup_made_in_cadcraft_is_written_with_its_own_paper_and_device() {
     assert_eq!(saved.len(), 2);
     let g = &saved[0].1;
     assert_eq!(group(g, 1), Some("A1 1-100"));
-    assert_eq!(group(g, 2), Some("CADCraft PDF"));
+    assert_eq!(group(g, 2), Some("CAD PDF"));
     assert_eq!(group(g, 4), Some("ISO_A1_(594.00_x_841.00_MM)"));
     assert_eq!(group(g, 70).unwrap().parse::<i64>().unwrap() & 1024, 0, "a layout setup is not ModelType");
     assert_eq!(group(&saved[1].1, 70).unwrap().parse::<i64>().unwrap() & 1024, 1024, "a Model setup is ModelType");
@@ -496,11 +496,11 @@ fn a_kept_plotsettings_class_is_written_once() {
 #[test]
 fn a_setup_whose_whole_page_is_replaced_keeps_its_name() {
     let mut d = read(source().as_bytes(), "source.dxf").unwrap();
-    d.page_setups[0].page = PageSetup { device: "CADCraft PDF".into(), ..PageSetup::default() };
+    d.page_setups[0].page = PageSetup { device: "CAD PDF".into(), ..PageSetup::default() };
     let text = String::from_utf8(write(&d, "page.dxf").unwrap()).unwrap();
     let saved = &records(&text)[0].1;
     assert_eq!(group(saved, 1), Some("A3 for checking"));
-    assert_eq!(group(saved, 2), Some("CADCraft PDF"));
+    assert_eq!(group(saved, 2), Some("CAD PDF"));
     // Groups CADCraft doesn't model stay as the file had them, however the page was built. The plot
     // offset (46, 47) is modelled, so it is the new page's: none here.
     assert_eq!((group(saved, 6), group(saved, 46), group(saved, 47)), (Some("Named view"), Some("0.0"), Some("0.0")));
@@ -508,7 +508,7 @@ fn a_setup_whose_whole_page_is_replaced_keeps_its_name() {
     assert_eq!(group(saved, 70).unwrap().trim().parse::<i64>().unwrap() & (32 | 512), 32 | 512);
     assert_foreign_data_kept(&text, "page replaced");
     let back = read(text.as_bytes(), "page.dxf").unwrap();
-    assert_eq!(back.page_setups[0].page.device, "CADCraft PDF");
+    assert_eq!(back.page_setups[0].page.device, "CAD PDF");
 }
 
 #[test]
@@ -797,7 +797,7 @@ fn a_kept_group_75_the_flag_already_read_as_nothing_stays_as_read() {
     // doesn't touch its scale keeps that pair as the file had it.
     let mut d = read(standard_scale_source(Some("688"), "40", true, ("100.0", "27", "0.01")).as_bytes(), "kept.dxf").unwrap();
     assert_eq!((d.page_setups[0].page.scale, d.page_setups[0].page.file_standard_scale), (1.0, None));
-    d.page_setups[0].page.device = "CADCraft PDF".into();
+    d.page_setups[0].page.device = "CAD PDF".into();
     let text = String::from_utf8(write(&d, "kept.dxf").unwrap()).unwrap();
     let (_, saved) = records(&text).into_iter().find(|(n, _)| n == "A3 for checking").unwrap();
     assert_eq!((group(&saved, 70), group(&saved, 75)), (Some("688"), Some("40")), "{saved:?}");
@@ -1004,7 +1004,7 @@ fn named_page_setups_survive_a_dwg_save() {
             d.page_setups.push(NamedPageSetup {
                 name: "Made here".into(),
                 model: false,
-                page: PageSetup { device: "CADCraft PDF".into(), scale: 0.005, ..PageSetup::default() },
+                page: PageSetup { device: "CAD PDF".into(), scale: 0.005, ..PageSetup::default() },
                 file: None,
             });
         }

@@ -1,7 +1,7 @@
 //! Plotter configurations: PLOTTERMANAGER / -PLOTTERMANAGER, and the device and paper a page
 //! setup or a plot uses.
 //!
-//! The built-in devices (`CADCraft PDF`, `CADCraft PNG`, `CADCraft JPEG`, `CADCraft SVG`) come first. They offer
+//! The built-in devices (`CAD PDF`, `CAD PNG`, `CAD JPEG`, `CAD SVG`) come first. They offer
 //! the standard ISO and ANSI/ARCH paper sizes with 5 mm (ISO) or quarter-inch (inch sizes)
 //! margins. User devices are `*.plotter.json` files ([`cadcraft_doc::PlotterConfig`],
 //! `docs/plotters.md`) in a folder the host provides through [`set_plotter_store`]. Without
@@ -305,10 +305,10 @@ const MAX_DEVICES: usize = 1000;
 
 /// The built-in devices: name, output, description.
 const BUILTIN: [(&str, PlotOutput, &str); 4] = [
-    ("CADCraft PDF", PlotOutput::Pdf, "Vector PDF"),
-    ("CADCraft PNG", PlotOutput::Png, "Raster PNG image"),
-    ("CADCraft JPEG", PlotOutput::Jpg, "Raster JPEG image"),
-    ("CADCraft SVG", PlotOutput::Svg, "Vector SVG image"),
+    ("CAD PDF", PlotOutput::Pdf, "Vector PDF"),
+    ("CAD PNG", PlotOutput::Png, "Raster PNG image"),
+    ("CAD JPEG", PlotOutput::Jpg, "Raster JPEG image"),
+    ("CAD SVG", PlotOutput::Svg, "Vector SVG image"),
 ];
 
 /// A page setup's "no device" name.
@@ -959,7 +959,7 @@ fn run_plottermanager(_s: &mut Session, p: &Value) -> Result<Value> {
                         Some(o) => o.as_str().and_then(PlotOutput::parse).ok_or_else(|| bad(cmd, "`output` must be pdf, png, jpg or svg"))?,
                         None => PlotOutput::Pdf,
                     };
-                    let (b, o, _) = BUILTIN.iter().find(|(_, o, _)| *o == output).copied().unwrap_or(("CADCraft PDF", PlotOutput::Pdf, ""));
+                    let (b, o, _) = BUILTIN.iter().find(|(_, o, _)| *o == output).copied().unwrap_or(("CAD PDF", PlotOutput::Pdf, ""));
                     builtin(b, o, "")
                 }
             };

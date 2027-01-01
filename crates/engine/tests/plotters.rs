@@ -43,7 +43,7 @@ fn plotted(r: Value) -> Value {
 fn manage_devices() {
     let mut s = session();
     let n = names(&mut s);
-    assert_eq!(n[..4], ["CADCraft PDF", "CADCraft PNG", "CADCraft JPEG", "CADCraft SVG"], "built-in devices first");
+    assert_eq!(n[..4], ["CAD PDF", "CAD PNG", "CAD JPEG", "CAD SVG"], "built-in devices first");
     let pdf = s.execute("plottermanager", &json!({"action": "get", "name": "cadcraft pdf"})).unwrap();
     assert!(pdf["builtin"].as_bool().unwrap());
     let papers = pdf["papers"].as_array().unwrap();
@@ -61,8 +61,8 @@ fn manage_devices() {
     assert_eq!(r["resolution"], 150);
     assert!(names(&mut s).contains(&"Office Raster".to_string()));
     assert!(s.execute("plottermanager", &json!({"action": "new", "name": "OFFICE RASTER"})).is_err(), "duplicate");
-    assert!(s.execute("plottermanager", &json!({"action": "set", "name": "CADCraft PDF", "resolution": 100})).is_err(), "built-ins are fixed");
-    assert!(s.execute("plottermanager", &json!({"action": "delete", "name": "CADCraft SVG"})).is_err());
+    assert!(s.execute("plottermanager", &json!({"action": "set", "name": "CAD PDF", "resolution": 100})).is_err(), "built-ins are fixed");
+    assert!(s.execute("plottermanager", &json!({"action": "delete", "name": "CAD SVG"})).is_err());
     let bad_margins = json!({"name": "x", "width": 100, "height": 100, "margins": [60, 0, 60, 0]});
     assert!(s.execute("plottermanager", &json!({"action": "set", "name": "Office Raster", "paper": bad_margins})).is_err());
 
@@ -98,7 +98,7 @@ fn page_setup_takes_a_device_and_its_papers() {
     assert!(got.iter().zip([10.0, 20.0, 190.0, 580.0]).all(|(a, b)| (a - b).abs() < 1e-9), "{got:?}");
 
     // Switching to a built-in device keeps a paper it has, else takes its default (A4).
-    s.execute("pagesetup", &json!({"layout": "Layout1", "device": "CADCraft PDF"})).unwrap();
+    s.execute("pagesetup", &json!({"layout": "Layout1", "device": "CAD PDF"})).unwrap();
     let page = s.doc().unwrap().layout("Layout1").unwrap().page.clone();
     assert_eq!((page.paper.as_str(), page.margins_mm), ("ISO A4 (210.00 x 297.00 MM)", [5.0; 4]));
     s.execute("pagesetup", &json!({"layout": "Layout1", "paper": "A3"})).unwrap();
@@ -500,7 +500,7 @@ fn a_custom_sheet_survives_a_change_of_device() {
     let mut s = session();
     s.execute("pagesetup", &json!({"layout": "Layout1", "width": 594, "height": 5000, "landscape": false, "margins": [1, 2, 3, 4]})).unwrap();
     let before = s.doc().unwrap().layout("Layout1").unwrap().page.clone();
-    for device in ["CADCraft PDF", "CADCraft PDF", "CADCraft PNG"] {
+    for device in ["CAD PDF", "CAD PDF", "CAD PNG"] {
         s.execute("pagesetup", &json!({"layout": "Layout1", "device": device})).unwrap();
         let page = s.doc().unwrap().layout("Layout1").unwrap().page.clone();
         assert_eq!(page.device, device);
@@ -512,11 +512,11 @@ fn a_custom_sheet_survives_a_change_of_device() {
     }
     // What the Plot dialog sends for it: the device and the sheet's size and margins.
     let o = plotted(
-        s.execute("plot", &json!({"layout": "Layout1", "device": "CADCraft PDF", "width": 594, "height": 5000, "margins": [1, 2, 3, 4]})).unwrap(),
+        s.execute("plot", &json!({"layout": "Layout1", "device": "CAD PDF", "width": 594, "height": 5000, "margins": [1, 2, 3, 4]})).unwrap(),
     );
     assert_eq!((o["width"].as_f64(), o["height"].as_f64()), (Some(594.0), Some(5000.0)));
     assert_eq!(o["margins"], json!([1, 2, 3, 4]));
-    s.execute("pagesetup", &json!({"layout": "Layout1", "device": "CADCraft PDF", "paper": "A3"})).unwrap();
+    s.execute("pagesetup", &json!({"layout": "Layout1", "device": "CAD PDF", "paper": "A3"})).unwrap();
     let page = s.doc().unwrap().layout("Layout1").unwrap().page.clone();
     assert_eq!((page.width_mm, page.height_mm), (297.0, 420.0), "a named paper still replaces it");
 }
