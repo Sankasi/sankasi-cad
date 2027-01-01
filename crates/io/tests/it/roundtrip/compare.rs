@@ -62,7 +62,7 @@ pub(super) fn entities(expected: &Drawing, actual: &Drawing, source: &EntityStor
     equal(&source.len(), &back.len(), context, "len");
     // Match by handle, not by position: a DWG round-trip may store the entities in a
     // different order, and preservation is about each entity, not the list order.
-    let by_handle: std::collections::HashMap<cadcraft_doc::Handle, &Entity> = back.iter().map(|b| (b.handle, b)).collect();
+    let by_handle: std::collections::HashMap<cadcraft_doc::Handle, &Entity> = back.iter().map(|b| (b.handle, b.as_ref())).collect();
     for (index, a) in source.iter().enumerate() {
         let path = format!("{context}.entity[{index}]");
         let b = by_handle.get(&a.handle).unwrap_or_else(|| panic!("{path}: no entity with handle {:?}", a.handle));
