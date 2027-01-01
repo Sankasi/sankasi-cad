@@ -142,7 +142,7 @@ fn agents(app: &mut CadApp, ui: &mut egui::Ui) {
         hint(
             ui,
             crate::tl!(
-                "AI apps reach the open CAD window once agents are allowed on this computer. Until then they work with CAD without a window."
+                "AI apps reach the open CAD window once agents are allowed in the ArtCraft Launcher. Until then they work with CAD without a window."
             ),
         );
         return;
