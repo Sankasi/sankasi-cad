@@ -44,7 +44,7 @@ fn manage_devices() {
     let mut s = session();
     let n = names(&mut s);
     assert_eq!(n[..4], ["CAD PDF", "CAD PNG", "CAD JPEG", "CAD SVG"], "built-in devices first");
-    let pdf = s.execute("plottermanager", &json!({"action": "get", "name": "cadcraft pdf"})).unwrap();
+    let pdf = s.execute("plottermanager", &json!({"action": "get", "name": "cad pdf"})).unwrap();
     assert!(pdf["builtin"].as_bool().unwrap());
     let papers = pdf["papers"].as_array().unwrap();
     assert!(papers.iter().any(|p| p["name"] == "ISO B1 (707.00 x 1000.00 MM)"));
